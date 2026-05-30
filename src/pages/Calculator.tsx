@@ -11,7 +11,7 @@ interface ParsedPartner { name: string; capital: string; }
 
 const EMOJIS = PARTNER_EMOJIS;
 const COLORS = PARTNER_COLORS;
-const COUNT_OPTIONS = [2,3,4,5,6,7,8,9,10,11,12];
+const COUNT_OPTIONS = [1,2,3,4,5,6,7,8,9,10,11,12];
 
 function makeRows(n: number, prev: Row[]): Row[] {
   return Array.from({ length: n }, (_, i) => prev[i] ?? { name: "", capital: "" });
@@ -222,7 +222,9 @@ export default function Calculator({ onHome }: CalcProps) {
   const totalCapital = capitals.reduce((a, b) => a + b, 0);
   const amount      = parseFloat(amountInput.replace(/,/g, "")) || 0;
   const formulaDef  = FORMULAS[formula];
-  const canCalculate = capitals.some((c) => c > 0) && amount > 0 && rows.every((r) => r.name.trim() !== "");
+  const canCalculate = partnerCount === 1
+    ? (rows[0]?.name.trim() !== "" && amount > 0)
+    : (capitals.some((c) => c > 0) && amount > 0 && rows.every((r) => r.name.trim() !== ""));
 
   function handleCalculate() {
     if (!canCalculate) return;
@@ -505,9 +507,11 @@ export default function Calculator({ onHome }: CalcProps) {
               <thead>
                 <tr className="bg-gradient-to-r from-blue-50 to-purple-50 border-b border-border">
                   <th className="text-center px-3 py-2.5 font-semibold text-gray-500 w-12">#</th>
-                  <th className="text-left px-3 py-2.5 font-semibold text-gray-700">Partner Name</th>
-                  <th className="text-right px-3 py-2.5 font-semibold text-gray-700">Share Capital / Sanction (₹)</th>
-                  <th className="text-right px-3 py-2.5 font-semibold text-blue-700 w-20">% Share</th>
+                  <th className="text-left px-3 py-2.5 font-semibold text-gray-700">
+                    {partnerCount === 1 ? "Proprietor Name" : "Partner Name"}
+                  </th>
+                  {partnerCount > 1 && <th className="text-right px-3 py-2.5 font-semibold text-gray-700">Share Capital / Sanction (₹)</th>}
+                  {partnerCount > 1 && <th className="text-right px-3 py-2.5 font-semibold text-blue-700 w-20">% Share</th>}
                 </tr>
               </thead>
               <tbody>
@@ -527,33 +531,43 @@ export default function Calculator({ onHome }: CalcProps) {
                         <input id={`cell-${i}-name`} type="text" value={row.name}
                           onChange={(e) => setRow(i, "name", e.target.value)}
                           onKeyDown={(e) => handleKeyDown(e, i, "name")}
-                          placeholder={`Partner ${i + 1}`}
+                          placeholder={partnerCount === 1 ? "Proprietor name" : `Partner ${i + 1}`}
                           className="w-full bg-transparent font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 rounded-lg px-2 py-1 border border-transparent focus:border-blue-300 focus:bg-blue-50 transition-all"
                           style={{ color: COLORS[i % COLORS.length] }}
                         />
+                        {partnerCount === 1 && (
+                          <div className="text-xs text-purple-600 font-semibold mt-0.5 px-2">
+                            👤 Single Proprietor — full amount assigned, no ratio needed
+                          </div>
+                        )}
                       </td>
-                      <td className="px-3 py-2">
-                        <div className="flex items-center justify-end gap-1">
-                          <span className="text-gray-400 text-xs font-bold">₹</span>
-                          <input id={`cell-${i}-capital`} type="text" inputMode="numeric"
-                            value={row.capital}
-                            onChange={(e) => setRow(i, "capital", e.target.value)}
-                            onKeyDown={(e) => handleKeyDown(e, i, "capital")}
-                            placeholder="0"
-                            className="w-36 text-right font-bold text-sm bg-muted/50 rounded-lg px-3 py-1.5 border border-border focus:outline-none focus:ring-2 focus:ring-blue-400 focus:bg-blue-50 transition-all"
-                          />
-                        </div>
-                      </td>
-                      <td className="px-3 py-2 text-right">
-                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${cap > 0 ? "bg-blue-100 text-blue-700" : "text-gray-300"}`}>
-                          {pct}{cap > 0 ? "%" : ""}
-                        </span>
-                      </td>
+                      {partnerCount > 1 && (
+                        <td className="px-3 py-2">
+                          <div className="flex items-center justify-end gap-1">
+                            <span className="text-gray-400 text-xs font-bold">₹</span>
+                            <input id={`cell-${i}-capital`} type="text" inputMode="numeric"
+                              value={row.capital}
+                              onChange={(e) => setRow(i, "capital", e.target.value)}
+                              onKeyDown={(e) => handleKeyDown(e, i, "capital")}
+                              placeholder="0"
+                              className="w-36 text-right font-bold text-sm bg-muted/50 rounded-lg px-3 py-1.5 border border-border focus:outline-none focus:ring-2 focus:ring-blue-400 focus:bg-blue-50 transition-all"
+                            />
+                          </div>
+                        </td>
+                      )}
+                      {partnerCount > 1 && (
+                        <td className="px-3 py-2 text-right">
+                          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${cap > 0 ? "bg-blue-100 text-blue-700" : "text-gray-300"}`}>
+                            {pct}{cap > 0 ? "%" : ""}
+                          </span>
+                        </td>
+                      )}
                     </tr>
                   );
                 })}
               </tbody>
               <tfoot>
+                {partnerCount > 1 && (
                 <tr className="bg-gradient-to-r from-purple-50 to-blue-50 border-t-2 border-purple-200">
                   <td colSpan={2} className="px-4 py-2.5 font-bold text-purple-800 text-sm">Total Capital / कुल पूँजी</td>
                   <td className="px-4 py-2.5 text-right font-bold text-purple-800 font-mono text-sm">
@@ -561,6 +575,7 @@ export default function Calculator({ onHome }: CalcProps) {
                   </td>
                   <td className="px-4 py-2.5 text-right font-bold text-purple-700 text-xs">100%</td>
                 </tr>
+                )}
               </tfoot>
             </table>
           </div>
@@ -713,7 +728,8 @@ export default function Calculator({ onHome }: CalcProps) {
               </div>
             </div>
 
-            {/* ── Prorata Distribution ── */}
+            {/* ── Prorata Distribution (hidden for single proprietor) ── */}
+            {partnerCount > 1 && (
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-border">
               <div className="px-4 py-3 font-bold text-sm flex items-center gap-2 text-white"
                 style={{ background: "linear-gradient(90deg,#667eea,#764ba2)" }}>
@@ -727,7 +743,7 @@ export default function Calculator({ onHome }: CalcProps) {
                       <th className="text-left px-4 py-2.5 font-semibold text-gray-700">Partner</th>
                       <th className="text-right px-4 py-2.5 font-semibold text-gray-700">Capital / Sanction</th>
                       <th className="text-right px-4 py-2.5 font-semibold text-purple-700">Ratio</th>
-                      <th className="text-right px-4 py-2.5 font-semibold text-green-700">Profit Share</th>
+                      <th className="text-right px-4 py-2.5 font-semibold text-green-700">Bill Share</th>
                       <th className="text-right px-4 py-2.5 font-semibold text-blue-700">%</th>
                     </tr>
                   </thead>
@@ -764,6 +780,28 @@ export default function Calculator({ onHome }: CalcProps) {
                 </table>
               </div>
             </div>
+            )}
+
+            {/* Single proprietor — identity card */}
+            {partnerCount === 1 && (
+              <div className="bg-white rounded-2xl overflow-hidden shadow-sm border-2 border-purple-300">
+                <div className="px-4 py-3 font-bold text-sm flex items-center gap-2 text-white"
+                  style={{ background: "linear-gradient(135deg,#667eea,#764ba2)" }}>
+                  <span>👤</span> Single Proprietor / एकल स्वामी
+                </div>
+                <div className="px-5 py-4 flex items-center gap-4">
+                  <span className="w-14 h-14 rounded-full flex items-center justify-center text-3xl text-white flex-shrink-0"
+                    style={{ background: COLORS[0] }}>{EMOJIS[0]}</span>
+                  <div>
+                    <div className="font-bold text-lg" style={{ color: COLORS[0] }}>{rows[0]?.name || "Proprietor"}</div>
+                    <div className="text-sm text-muted-foreground mt-0.5">
+                      Full {amountType === "bill" ? "Bill Amount" : "Profit"} assigned to sole proprietor
+                    </div>
+                    <div className="font-mono font-bold text-green-700 text-xl mt-1">{formatINR(amount)}</div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* ── Deduction Table — on Total Bill Amount, prorata per partner ── */}
             {(() => {
@@ -777,16 +815,6 @@ export default function Calculator({ onHome }: CalcProps) {
               }));
               const grandTotalDed = totalDedPerHead.reduce((s, d) => s + d.totalAmt, 0);
               const grandNetPayable = amount - grandTotalDed;
-
-              // Each partner's share of each deduction = prorata ratio × total deduction
-              // (same ratio as their profit share — WAM auto-calculates this)
-              const partnerDeds = rows.map((_, i) => {
-                const share = amount > 0 ? profits[i] / amount : 0;
-                const rounded = totalDedPerHead.map(d => Math.round(d.totalAmt * share));
-                const totalDed = rounded.reduce((a, b) => a + b, 0);
-                const net = profits[i] - totalDed;
-                return { rounded, totalDed, net };
-              });
 
               const accent = { ZERO: "border-rose-400", MINING15: "border-blue-400", MINING30: "border-indigo-500" }[formula];
               const hdrBg  = { ZERO: "linear-gradient(90deg,#f5576c,#f093fb)", MINING15: "linear-gradient(90deg,#4facfe,#00f2fe)", MINING30: "linear-gradient(90deg,#667eea,#764ba2)" }[formula];
@@ -856,63 +884,6 @@ export default function Calculator({ onHome }: CalcProps) {
                     </table>
                   </div>
 
-                  {/* ── PART B: Partner-wise prorata deduction shares ── */}
-                  <div className="px-4 pt-1 pb-1 border-t border-border bg-gray-50">
-                    <div className="text-xs font-bold text-gray-500 uppercase tracking-wider py-2">
-                      B — Partner-wise Prorata Deduction Shares
-                      <span className="ml-2 font-normal normal-case text-gray-400">(auto-calculated by WAM in same ratio as bill share)</span>
-                    </div>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs">
-                      <thead className="bg-gray-50 border-b border-border">
-                        <tr>
-                          <th className="text-left px-3 py-2.5 font-semibold text-gray-700">Partner</th>
-                          <th className="text-right px-3 py-2.5 font-semibold text-green-700">Gross Share</th>
-                          {fDef.items.map((d) => (
-                            <th key={d.short} className={`text-right px-3 py-2.5 font-semibold ${d.color}`}>
-                              {d.short}<br/><span className="font-normal opacity-70">{d.rate}%</span>
-                            </th>
-                          ))}
-                          <th className="text-right px-3 py-2.5 font-semibold text-red-700">Total Ded.</th>
-                          <th className="text-right px-3 py-2.5 font-semibold text-emerald-700">Net ✓</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {rows.map((row, i) => {
-                          const { rounded, totalDed, net } = partnerDeds[i];
-                          return (
-                            <tr key={i} className="border-t border-border hover:bg-muted/40"
-                              style={{ borderLeft: `4px solid ${COLORS[i % COLORS.length]}` }}>
-                              <td className="px-3 py-2 font-semibold" style={{ color: COLORS[i % COLORS.length] }}>
-                                {EMOJIS[i % EMOJIS.length]} {row.name}
-                              </td>
-                              <td className="px-3 py-2 text-right font-mono font-bold text-green-700">{formatINR(profits[i])}</td>
-                              {rounded.map((r, ri) => (
-                                <td key={ri} className={`px-3 py-2 text-right font-mono ${fDef.items[ri].color}`}>{formatINR(r)}</td>
-                              ))}
-                              <td className="px-3 py-2 text-right font-mono font-bold text-red-700">{formatINR(totalDed)}</td>
-                              <td className="px-3 py-2 text-right font-mono font-bold text-emerald-700">{formatINR(net)}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                      <tfoot className="border-t-2 border-gray-300 bg-gray-50 font-bold">
-                        <tr>
-                          <td className="px-3 py-2.5 text-gray-800">Total / कुल</td>
-                          <td className="px-3 py-2.5 text-right font-mono text-green-800">{formatINR(amount)}</td>
-                          {fDef.items.map((d, di) => (
-                            <td key={di} className={`px-3 py-2.5 text-right font-mono ${d.color}`}>
-                              {formatINR(partnerDeds.reduce((s, x) => s + x.rounded[di], 0))}
-                            </td>
-                          ))}
-                          <td className="px-3 py-2.5 text-right font-mono text-red-800">{formatINR(grandTotalDed)}</td>
-                          <td className="px-3 py-2.5 text-right font-mono text-emerald-800">{formatINR(grandNetPayable)}</td>
-                        </tr>
-                      </tfoot>
-                    </table>
-                  </div>
-
                   {/* Summary chips */}
                   <div className="px-4 py-3 bg-gray-50 border-t border-border flex flex-wrap gap-3 text-xs">
                     <span className="bg-green-100 text-green-800 font-bold px-3 py-1 rounded-full">Gross: {formatINR(amount)}</span>
@@ -937,7 +908,46 @@ export default function Calculator({ onHome }: CalcProps) {
 
           </div>
         )}
+
+        {/* ══ Credits Footer ══ */}
+        <footer className="print:hidden mt-8 rounded-2xl overflow-hidden shadow-lg border border-purple-200">
+          {/* Festive top bar */}
+          <div className="py-2 text-center text-xs font-bold tracking-widest"
+            style={{ background: "linear-gradient(90deg,#f7971e,#ffd200,#f7971e)", color: "#1a0533" }}>
+            🪔 &nbsp; WAM · PWD Rajasthan &nbsp; 🪔 &nbsp; राजस्थान लोक निर्माण विभाग &nbsp; 🪔
+          </div>
+          {/* Credits body */}
+          <div className="py-5 px-4 text-center space-y-2"
+            style={{ background: "linear-gradient(160deg,#0f0524,#2d1b69)" }}>
+            <div className="text-base font-bold text-yellow-300">
+              🌸 &nbsp; WAM Budget Head Calculation Tool &nbsp; 🌸
+            </div>
+            <div className="text-xs text-white/70">
+              Developed for &nbsp;
+              <span className="text-yellow-200 font-bold">PWD Rajasthan</span>
+              &nbsp;·&nbsp; Works Accounting Module (WAM)
+            </div>
+            <div className="text-xs text-white/70">
+              Designed &amp; Built by &nbsp;
+              <span className="text-yellow-200 font-bold">Rajkumar</span>
+              &nbsp;·&nbsp; EE / AEN, PWD
+            </div>
+            <div className="flex flex-wrap justify-center gap-2 pt-1">
+              {["Zero-Mining","Mining-15","Mining-30","Prorata","Budget Head 2059","Budget Head 3054"].map(t => (
+                <span key={t} className="text-xs px-2 py-0.5 rounded-full font-semibold"
+                  style={{ background: "rgba(247,151,30,0.15)", color: "#ffd200", border: "1px solid rgba(247,151,30,0.3)" }}>
+                  {t}
+                </span>
+              ))}
+            </div>
+            <div className="text-xs pt-1" style={{ color: "rgba(255,210,0,0.4)" }}>
+              🪔 &nbsp; राजस्थान लोक निर्माण विभाग &nbsp; 🪔
+            </div>
+          </div>
+        </footer>
+
       </div>
     </div>
   );
 }
+

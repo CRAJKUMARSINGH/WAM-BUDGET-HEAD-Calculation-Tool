@@ -77,6 +77,10 @@ export function formatINR(n: number): string {
 }
 
 export function computeDistribution(capitals: number[], totalProfit: number) {
+  // Single proprietor — full amount, no ratio needed
+  if (capitals.length === 1) {
+    return { ratio: [1], profits: [totalProfit], ratioSum: 1 };
+  }
   // Partners with 0 capital get 0 share; only compute ratio on non-zero ones
   const nonZero = capitals.filter(c => c > 0);
   if (nonZero.length === 0) {
@@ -87,7 +91,6 @@ export function computeDistribution(capitals: number[], totalProfit: number) {
   const total = ratio.reduce((a, b) => a + b, 0);
   const profits = ratio.map((r) => Math.round((r / total) * totalProfit));
   const diff = totalProfit - profits.reduce((a, b) => a + b, 0);
-  // Apply rounding diff to first non-zero partner
   const firstNonZero = profits.findIndex((_, i) => ratio[i] > 0);
   if (diff !== 0 && firstNonZero >= 0) profits[firstNonZero] += diff;
   return { ratio, profits, ratioSum: total };
