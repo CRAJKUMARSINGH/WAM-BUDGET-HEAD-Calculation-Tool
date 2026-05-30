@@ -922,15 +922,12 @@ export default function Calculator({ onHome }: CalcProps) {
             <div className="text-base font-bold text-yellow-300">
               🌸 &nbsp; WAM Budget Head Calculation Tool &nbsp; 🌸
             </div>
-            <div className="text-xs text-white/70">
-              Developed for &nbsp;
-              <span className="text-yellow-200 font-bold">PWD Rajasthan</span>
-              &nbsp;·&nbsp; Works Accounting Module (WAM)
+            <div className="text-xs text-white/80 font-semibold">
+              Prepared on Initiative of &nbsp;
+              <span className="text-yellow-200 font-bold">Mrs. Premlata Jain, AAO, PWD Udaipur</span>
             </div>
-            <div className="text-xs text-white/70">
-              Designed &amp; Built by &nbsp;
-              <span className="text-yellow-200 font-bold">Rajkumar</span>
-              &nbsp;·&nbsp; EE / AEN, PWD
+            <div className="text-xs text-white/60">
+              Works Accounting Module (WAM) &nbsp;·&nbsp; PWD Rajasthan
             </div>
             <div className="flex flex-wrap justify-center gap-2 pt-1">
               {["Zero-Mining","Mining-15","Mining-30","Prorata","Budget Head 2059","Budget Head 3054"].map(t => (
